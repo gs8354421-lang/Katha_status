@@ -96,7 +96,7 @@ def home():
                 }}, 'google_translate_element');
             }}
         </script>
-        <script type="text/javascript" src="https://google.com"></script>
+        <script type="text/javascript" src="https://google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
         <h2>🕉️ आगामी श्रीमद् भागवत व राम कथा नियोजन 🕉️</h2>
         <div>{filter_html}</div>
