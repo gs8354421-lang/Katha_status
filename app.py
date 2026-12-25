@@ -82,22 +82,21 @@ def home():
         </style>
     </head>
     <body>
-    <!-- भाषा निवडण्यासाठी बटणे (Translation Widget) -->
-<div style="text-align: right; max-width: 550px; margin: 0 auto 10px auto;">
-    <div id="google_translate_element"></div>
-</div>
+        <!-- भाषा निवडण्यासाठी बटणे (Translation Widget) -->
+        <div style="text-align: right; max-width: 550px; margin: 0 auto 10px auto;">
+            <div id="google_translate_element"></div>
+        </div>
 
-<script type="text/javascript">
-    function googleTranslateElementInit() {{
-        new google.translate.TranslateElement({{
-            pageLanguage: 'mr',
-            includedLanguages: 'mr,hi,en',
-            layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-        }}, 'google_translate_element');
-    }}
-</script>
-<script type="text/javascript" src="https://google.com"></script>
-
+        <script type="text/javascript">
+            function googleTranslateElementInit() {{
+                new google.translate.TranslateElement({{
+                    pageLanguage: 'mr',
+                    includedLanguages: 'mr,hi,en',
+                    layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+                }}, 'google_translate_element');
+            }}
+        </script>
+        <script type="text/javascript" src="https://google.com"></script>
 
         <h2>🕉️ आगामी श्रीमद् भागवत व राम कथा नियोजन 🕉️</h2>
         <div>{filter_html}</div>
@@ -134,7 +133,7 @@ def admin():
         <form method="POST">
             कथाकार निवडा:<br>
             <select name="kathakar" style="width:100%; padding:8px; margin-bottom:10px;">
-                <option>इंद्रेशजी महाराज</option>
+                <option>इंद्रेश उपाध्याय जी</option>
                 <option>मोरारी बापू</option>
                 <option>मलूक पीठाधीश्वर महाराज</option>
                 <option>देवी चित्रलेखाजी</option>
