@@ -1,8 +1,7 @@
 import os
 import psycopg2
 from flask import Flask, request, redirect, jsonify
-from ai_helper import ask_katha_ai  # आपली वेगळी AI फाईल लिंक केली!
-
+from ai_helper import ask_katha_ai
 
 app = Flask(__name__)
 
@@ -34,7 +33,7 @@ def init_db():
 if DATABASE_URL:
     init_db()
 
-# २. मुख्य पेज: Supabase मधून कथा वाचणे
+# २. मुख्य पेज: Supabase मधून कथा वाचणे आणि AI चॅटबॉक्स दाखवणे
 @app.route("/")
 def home():
     selected_guru = request.args.get("guru", "All")
@@ -54,11 +53,9 @@ def home():
         "देवी चित्रलेखाजी", "जया किशोरीजी", "पुंडरीक गोस्वामीजी", "पंडित प्रदीप मिश्रा जी"
     ]
 
-    #filter_html = '<a href="/?guru=All" class="btn">सर्व कथा</a> '
-    filter_html = '<a href="/?guru=All" class="btn">सर्व <span class="notranslate"> कथा</span></a> '
-
+    filter_html = '<a href="/?guru=All" class="btn">सर्व <span class="notranslate">कथा</span></a> '
     for g in gurus:
-        filter_html += f'<a href="/?guru={g}" class="btn">{g}</a> '
+        filter_html += f'<a href="/?guru={g}" class="btn notranslate">{g}</a> '
 
     cards_html = ""
     for r in rows:
@@ -100,10 +97,39 @@ def home():
                 }}, 'google_translate_element');
             }}
         </script>
-        <script type="text/javascript" src="https://google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+        <script type="text/javascript" src="https://google.com"></script>
 
         <h2>🕉️ आगामी श्रीमद् भागवत व राम कथा नियोजन 🕉️</h2>
         <div>{filter_html}</div>
+
+        <!-- AI प्रश्नोत्तर बॉक्स -->
+        <div style="background: #fff3e0; max-width: 550px; margin: 15px auto; padding: 15px; border-radius: 10px; border: 1px solid #ffb74d;">
+            <b>🤖 कथा सहाय्यक AI ला विचारा:</b><br>
+            <small style="color: #6d4c41;">(उदा. मोरारी बापूंची पुढची कथा कुठे आहे? किंवा मे महिन्यात कोणती कथा आहे?)</small><br><br>
+            <input type="text" id="aiQuestion" placeholder="तुमचा प्रश्न येथे लिहा..." style="width: 70%; padding: 8px; border-radius: 5px; border: 1px solid #ccc;">
+            <button onclick="askAI()" style="padding: 8px 15px; background: #2e7d32; color: white; border: none; border-radius: 5px; cursor: pointer;">विचारा</button>
+            <p id="aiAnswer" style="text-align: left; background: white; padding: 10px; border-radius: 6px; margin-top: 10px; display: none; line-height: 1.6;"></p>
+        </div>
+
+        <script>
+            async function askAI() {{
+                let q = document.getElementById("aiQuestion").value;
+                let ansBox = document.getElementById("aiAnswer");
+                if (!q) return;
+
+                ansBox.style.display = "block";
+                ansBox.innerText = "माहिती शोधत आहे... ⏳";
+
+                let res = await fetch("/ask-ai", {{
+                    method: "POST",
+                    headers: {{ "Content-Type": "application/json" }},
+                    body: JSON.stringify({{ question: q }})
+                }});
+                let data = await res.json();
+                ansBox.innerText = data.answer;
+            }}
+        </script>
+
         <hr>
         {cards_html}
         <br><a href="/admin" style="color:gray; font-size:12px;">Admin Login (कथा जोडा)</a>
@@ -156,6 +182,7 @@ def admin():
     </body>
     </html>
     """
+
 # ४. AI Chatbot साठी API Route
 @app.route("/ask-ai", methods=["POST"])
 def ask_ai():
@@ -175,7 +202,6 @@ def ask_ai():
     # ai_helper.py मधील फंक्शनला कॉल करणे
     answer = ask_katha_ai(question, rows)
     return jsonify({"answer": answer})
-
 
 if __name__ == "__main__":
     app.run(debug=True)
