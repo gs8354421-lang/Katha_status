@@ -99,7 +99,7 @@ def home():
         </script>
         <script type="text/javascript" src="https://google.com"></script>
 
-        <h2>🕉️ आगामी श्रीमद् भागवत व राम कथा नियोजन 🕉️</h2>
+        <h2>🕉️ आगामी कथा 🕉️</h2>
         <div>{filter_html}</div>
 
         <!-- AI प्रश्नोत्तर बॉक्स -->
