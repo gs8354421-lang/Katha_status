@@ -41,9 +41,9 @@ def home():
     conn = get_db_connection()
     c = conn.cursor()
     if selected_guru == "All":
-        c.execute("SELECT * FROM kathas ORDER BY id DESC")
+        c.execute("SELECT * FROM kathas ORDER BY id ASC")
     else:
-        c.execute("SELECT * FROM kathas WHERE kathakar = %s ORDER BY id DESC", (selected_guru,))
+        c.execute("SELECT * FROM kathas WHERE kathakar = %s ORDER BY id ASC", (selected_guru,))
     rows = c.fetchall()
     c.close()
     conn.close()
