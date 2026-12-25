@@ -1,15 +1,22 @@
+import os
+import psycopg2
 from flask import Flask, request, redirect
-import sqlite3
 
 app = Flask(__name__)
 
-# १. डेटाबेस आणि टेबल तयार करणे (पहिल्यांदा आपोआप तयार होईल)
+# Render च्या Environment मधून सुरक्षित Database URL घेणे
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+def get_db_connection():
+    return psycopg2.connect(DATABASE_URL)
+
+# १. Supabase मध्ये टेबल तयार करणे
 def init_db():
-    conn = sqlite3.connect("katha.db")
+    conn = get_db_connection()
     c = conn.cursor()
     c.execute("""
         CREATE TABLE IF NOT EXISTS kathas (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id SERIAL PRIMARY KEY,
             kathakar TEXT NOT NULL,
             katha_name TEXT NOT NULL,
             place TEXT NOT NULL,
@@ -19,22 +26,25 @@ def init_db():
         )
     """)
     conn.commit()
+    c.close()
     conn.close()
 
-init_db()
+if DATABASE_URL:
+    init_db()
 
-# २. मुख्य पेज: सर्व कथा पाहण्यासाठी आणि फिल्टर करण्यासाठी
+# २. मुख्य पेज: Supabase मधून कथा वाचणे
 @app.route("/")
 def home():
     selected_guru = request.args.get("guru", "All")
     
-    conn = sqlite3.connect("katha.db")
+    conn = get_db_connection()
     c = conn.cursor()
     if selected_guru == "All":
         c.execute("SELECT * FROM kathas ORDER BY id DESC")
     else:
-        c.execute("SELECT * FROM kathas WHERE kathakar = ? ORDER BY id DESC", (selected_guru,))
+        c.execute("SELECT * FROM kathas WHERE kathakar = %s ORDER BY id DESC", (selected_guru,))
     rows = c.fetchall()
+    c.close()
     conn.close()
 
     gurus = [
@@ -42,12 +52,10 @@ def home():
         "देवी चित्रलेखाजी", "जया किशोरीजी", "पुंडरीक गोस्वामीजी", "पंडित प्रदीप मिश्रा जी"
     ]
 
-    # फिल्टर बटणे तयार करणे
     filter_html = '<a href="/?guru=All" class="btn">सर्व कथा</a> '
     for g in gurus:
         filter_html += f'<a href="/?guru={g}" class="btn">{g}</a> '
 
-    # कथांची कार्ड्स तयार करणे
     cards_html = ""
     for r in rows:
         cards_html += f"""
@@ -83,17 +91,20 @@ def home():
     </html>
     """
 
-# ३. Admin पेज: नवीन कथा डेटाबेसमध्ये सेव्ह करण्यासाठी
+# ३. Admin पेज: Supabase मध्ये कायमस्वरूपी कथा सेव्ह करणे
 @app.route("/admin", methods=["GET", "POST"])
 def admin():
     if request.method == "POST":
-        if request.form.get("password") == "radhe123":  # तुमचा सोपा पासवर्ड
-            conn = sqlite3.connect("katha.db")
+        if request.form.get("password") == "radhe123":
+            conn = get_db_connection()
             c = conn.cursor()
-            c.execute("INSERT INTO kathas (kathakar, katha_name, place, dates, days, timing) VALUES (?, ?, ?, ?, ?, ?)",
-                      (request.form["kathakar"], request.form["katha_name"], request.form["place"],
-                       request.form["dates"], request.form["days"], request.form["timing"]))
+            c.execute(
+                "INSERT INTO kathas (kathakar, katha_name, place, dates, days, timing) VALUES (%s, %s, %s, %s, %s, %s)",
+                (request.form["kathakar"], request.form["katha_name"], request.form["place"],
+                 request.form["dates"], request.form["days"], request.form["timing"])
+            )
             conn.commit()
+            c.close()
             conn.close()
             return redirect("/")
         else:
@@ -102,7 +113,7 @@ def admin():
     return """
     <html lang="mr">
     <body style="font-family: Arial; padding: 30px; max-width: 400px; margin: auto;">
-        <h2>नवीन कथा माहिती भरा (Admin)</h2>
+        <h2>नवीन कथा माहिती भरा (Cloud Admin)</h2>
         <form method="POST">
             कथाकार निवडा:<br>
             <select name="kathakar" style="width:100%; padding:8px; margin-bottom:10px;">
