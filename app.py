@@ -154,6 +154,26 @@ def admin():
     </body>
     </html>
     """
+# ४. AI Chatbot साठी API Route
+@app.route("/ask-ai", methods=["POST"])
+def ask_ai():
+    data = request.get_json()
+    question = data.get("question", "").strip()
+    if not question:
+        return jsonify({"answer": "कृपया तुमचा प्रश्न लिहा."})
+
+    # Supabase मधून ताजा डेटा घेणे
+    conn = get_db_connection()
+    c = conn.cursor()
+    c.execute("SELECT * FROM kathas ORDER BY id DESC")
+    rows = c.fetchall()
+    c.close()
+    conn.close()
+
+    # ai_helper.py मधील फंक्शनला कॉल करणे
+    answer = ask_katha_ai(question, rows)
+    return jsonify({"answer": answer})
+
 
 if __name__ == "__main__":
     app.run(debug=True)
