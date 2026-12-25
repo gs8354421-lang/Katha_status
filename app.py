@@ -52,7 +52,9 @@ def home():
         "देवी चित्रलेखाजी", "जया किशोरीजी", "पुंडरीक गोस्वामीजी", "पंडित प्रदीप मिश्रा जी"
     ]
 
-    filter_html = '<a href="/?guru=All" class="btn">सर्व कथा</a> '
+    #filter_html = '<a href="/?guru=All" class="btn">सर्व कथा</a> '
+    filter_html = '<a href="/?guru=All" class="btn">सर्व <span class="notranslate">कथा</span></a> '
+
     for g in gurus:
         filter_html += f'<a href="/?guru={g}" class="btn">{g}</a> '
 
