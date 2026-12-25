@@ -1,6 +1,8 @@
 import os
 import psycopg2
-from flask import Flask, request, redirect
+from flask import Flask, request, redirect, jsonify
+from ai_helper import ask_katha_ai  # आपली वेगळी AI फाईल लिंक केली!
+
 
 app = Flask(__name__)
 
