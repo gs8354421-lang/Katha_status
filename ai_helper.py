@@ -1,11 +1,12 @@
 import os
-from openai import OpenAI
+from google import genai
+from google.genai import types
 
-# Render Environment मधून API Key घेणे
-client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
+# Render Environment मधून Google Gemini API Key घेणे
+client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
 
 def ask_katha_ai(user_question, katha_rows):
-    # १. डेटाबेसमधील सर्व कथांचा मजकूर एकत्र करणे (Context तयार करणे)
+    # १. डेटाबेसमधील सर्व कथांचा मजकूर एकत्र करणे (Context)
     if not katha_rows:
         context_data = "सध्या डेटाबेसमध्ये कोणत्याही आगामी कथा नोंदवलेल्या नाहीत."
     else:
@@ -16,8 +17,8 @@ def ask_katha_ai(user_question, katha_rows):
             )
         context_data = "\n".join(context_list)
 
-    # २. AI ला कडक नियम (System Prompt) देणे
-    system_prompt = f"""
+    # २. AI ला कडक नियम (System Instruction) देणे
+    system_instruction = f"""
     तू या वेबसाइटचा 'कथा सहाय्यक AI' आहेस. तुझे काम खाली दिलेल्या आगामी कथांच्या माहितीवरून भक्तांच्या प्रश्नांना प्रेमळ आणि अचूक उत्तरे देणे आहे.
     
     नियम:
@@ -30,15 +31,15 @@ def ask_katha_ai(user_question, katha_rows):
     """
 
     try:
-        response = client.chat.completions.create(
-            model="gpt-4o-mini",  # सर्वात स्वस्त आणि वेगवान मॉडेल
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_question}
-            ],
-            max_tokens=250,
-            temperature=0.2  # अचूक माहितीसाठी कमी तापमान
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=user_question,
+            config=types.GenerateContentConfig(
+                system_instruction=system_instruction,
+                temperature=0.2,
+                max_output_tokens=250
+            )
         )
-        return response.choices[0].message.content
+        return response.text
     except Exception as e:
         return f"AI संपर्क साधताना अडचण आली: {str(e)}"
